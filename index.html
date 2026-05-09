@@ -99,6 +99,14 @@ font-size:20px;
 font-weight:bold;
 }
 
+button.eliminar{
+background:red;
+color:white;
+border:none;
+padding:10px;
+border-radius:10px;
+}
+
 table{
 width:100%;
 margin-top:20px;
@@ -114,14 +122,6 @@ td{
 padding:15px 5px;
 text-align:center;
 border-top:1px solid #333;
-}
-
-.eliminar{
-background:red;
-color:white;
-border:none;
-padding:10px;
-border-radius:10px;
 }
 
 .seccion{
@@ -339,6 +339,7 @@ Guardar Deuda
 <th>Cliente</th>
 <th>Valor</th>
 <th>Fecha</th>
+<th>Opciones</th>
 </tr>
 
 </thead>
@@ -354,8 +355,6 @@ Guardar Deuda
 </div>
 
 <script>
-
-/* CAMBIAR SECCIONES */
 
 function mostrar(id){
 
@@ -725,7 +724,7 @@ const tabla = document.getElementById('tablaDeudas');
 
 tabla.innerHTML='';
 
-deudas.forEach(d=>{
+deudas.forEach((d,index)=>{
 
 tabla.innerHTML += `
 
@@ -737,11 +736,86 @@ tabla.innerHTML += `
 
 <td>${d.fecha}</td>
 
+<td>
+
+<button class="guardar"
+onclick="abonarDeuda(${index})">
+
+ABONAR
+
+</button>
+
+<br><br>
+
+<button class="cerrar"
+onclick="eliminarDeuda(${index})">
+
+PAGÓ
+
+</button>
+
+</td>
+
 </tr>
 
 `;
 
 });
+
+}
+
+/* ABONAR */
+
+function abonarDeuda(index){
+
+let abono = prompt('¿Cuánto abonó el cliente?');
+
+abono = Number(abono);
+
+if(abono <= 0){
+
+alert('Valor inválido');
+
+return;
+
+}
+
+if(abono >= deudas[index].deuda){
+
+alert('La deuda quedó pagada');
+
+deudas.splice(index,1);
+
+}else{
+
+deudas[index].deuda -= abono;
+
+deudas[index].fecha =
+new Date().toLocaleString();
+
+}
+
+localStorage.setItem('deudas', JSON.stringify(deudas));
+
+mostrarDeudas();
+
+}
+
+/* PAGÓ */
+
+function eliminarDeuda(index){
+
+if(confirm('¿Cliente pagó toda la deuda?')){
+
+deudas.splice(index,1);
+
+localStorage.setItem('deudas', JSON.stringify(deudas));
+
+mostrarDeudas();
+
+alert('Deuda eliminada');
+
+}
 
 }
 
