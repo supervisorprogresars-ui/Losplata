@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Café Bar Los Plata</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#0f0f0f;
+color:white;
+padding-bottom:100px;
+}
+
+header{
+text-align:center;
+padding:25px;
+font-size:35px;
+font-weight:bold;
+color:#ffd700;
+}
+
+.menu{
+display:flex;
+justify-content:space-around;
+align-items:center;
+background:#181818;
+margin:15px;
+border-radius:20px;
+padding:15px;
+}
+
+.menu button{
+background:none;
+border:none;
+color:white;
+font-size:15px;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:5px;
+}
+
+.card{
+background:#181818;
+margin:15px;
+padding:20px;
+border-radius:25px;
+}
+
+.titulo{
+font-size:22px;
+font-weight:bold;
+margin-bottom:20px;
+color:#ffd700;
+}
+
+input, select{
+width:100%;
+padding:18px;
+margin-top:15px;
+border:none;
+border-radius:15px;
+background:#222;
+color:white;
+font-size:18px;
+}
+
+button.guardar{
+width:100%;
+padding:18px;
+margin-top:20px;
+border:none;
+border-radius:15px;
+background:#ffd700;
+color:black;
+font-size:20px;
+font-weight:bold;
+}
+
+button.cerrar{
+width:100%;
+padding:18px;
+margin-top:20px;
+border:none;
+border-radius:15px;
+background:#00aa00;
+color:white;
+font-size:20px;
+font-weight:bold;
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+th{
+color:#ffd700;
+padding:15px 5px;
+}
+
+td{
+padding:15px 5px;
+text-align:center;
+border-top:1px solid #333;
+}
+
+.eliminar{
+background:red;
+color:white;
+border:none;
+padding:10px;
+border-radius:10px;
+}
+
+.seccion{
+display:none;
+}
+
+.activa{
+display:block;
+}
+
+.productoVenta{
+background:#222;
+padding:15px;
+border-radius:15px;
+margin-top:15px;
+line-height:30px;
+}
+
+.totalVenta{
+margin-top:20px;
+font-size:25px;
+color:#66ff33;
+font-weight:bold;
+text-align:center;
+}
+
+.mesaCard{
+background:#222;
+padding:20px;
+border-radius:20px;
+margin-top:20px;
+}
+
+.resumen{
+background:#222;
+padding:20px;
+border-radius:15px;
+line-height:35px;
+font-size:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+🍺 Café Bar Los Plata
+</header>
+
+<div class="menu">
+
+<button onclick="mostrar('inventario')">
+📦
+<span>Inventario</span>
+</button>
+
+<button onclick="mostrar('ventas')">
+🛒
+<span>Ventas</span>
+</button>
+
+<button onclick="mostrar('resumen')">
+📊
+<span>Resumen</span>
+</button>
+
+<button onclick="mostrar('deudores')">
+👤
+<span>Deudores</span>
+</button>
+
+</div>
+
+<!-- INVENTARIO -->
+
+<div id="inventario" class="seccion activa">
+
+<div class="card">
+
+<div class="titulo">
+📦 Agregar Producto
+</div>
+
+<input type="text" id="nombre" placeholder="Nombre producto">
+
+<input type="number" id="compra" placeholder="Precio compra">
+
+<input type="number" id="venta" placeholder="Precio venta">
+
+<input type="number" id="cantidad" placeholder="Cantidad">
+
+<button class="guardar" onclick="guardarProducto()">
+Guardar Producto
+</button>
+
+</div>
+
+<div class="card">
+
+<div class="titulo">
+📋 Inventario
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Producto</th>
+<th>Venta</th>
+<th>Cantidad</th>
+<th>Eliminar</th>
+</tr>
+
+</thead>
+
+<tbody id="tablaProductos">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- VENTAS -->
+
+<div id="ventas" class="seccion">
+
+<div class="card">
+
+<div class="titulo">
+💰 Nuevo Pedido
+</div>
+
+<input type="text" id="nombreMesa" placeholder="Mesa o Cliente">
+
+<select id="productoVenta">
+
+</select>
+
+<input type="number" id="cantidadVenta" placeholder="Cantidad">
+
+<button class="guardar" onclick="agregarVenta()">
+Agregar Pedido
+</button>
+
+</div>
+
+<div id="mesasActivas">
+
+</div>
+
+</div>
+
+<!-- RESUMEN -->
+
+<div id="resumen" class="seccion">
+
+<div class="card">
+
+<div class="titulo">
+📊 Ventas Totales
+</div>
+
+<div class="resumen">
+
+💰 Total Vendido:
+<span id="ventasTotales">$0</span>
+
+<br><br>
+
+🧾 Cuentas Cerradas:
+<span id="productosVendidos">0</span>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- DEUDORES -->
+
+<div id="deudores" class="seccion">
+
+<div class="card">
+
+<div class="titulo">
+👤 Agregar Deuda
+</div>
+
+<input type="text" id="cliente" placeholder="Nombre cliente">
+
+<input type="number" id="deuda" placeholder="Valor deuda">
+
+<button class="guardar" onclick="guardarDeuda()">
+Guardar Deuda
+</button>
+
+</div>
+
+<div class="card">
+
+<div class="titulo">
+📒 Lista Deudores
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Cliente</th>
+<th>Valor</th>
+<th>Fecha</th>
+</tr>
+
+</thead>
+
+<tbody id="tablaDeudas">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+/* CAMBIAR SECCIONES */
+
+function mostrar(id){
+
+const secciones = document.querySelectorAll('.seccion');
+
+secciones.forEach(sec=>{
+sec.classList.remove('activa');
+});
+
+document.getElementById(id).classList.add('activa');
+
+}
+
+/* VARIABLES */
+
+let productos = [];
+
+let deudas = JSON.parse(localStorage.getItem('deudas')) || [];
+
+let historial = JSON.parse(localStorage.getItem('historial')) || [];
+
+let mesas = JSON.parse(localStorage.getItem('mesas')) || [];
+
+/* INVENTARIO */
+
+async function guardarProducto(){
+
+const nombre = document.getElementById('nombre').value.trim();
+
+const compra = Number(document.getElementById('compra').value);
+
+const venta = Number(document.getElementById('venta').value);
+
+const cantidad = Number(document.getElementById('cantidad').value);
+
+if(nombre == ''){
+
+alert('Ingrese producto');
+
+return;
+
+}
+
+await addDoc(collection(db,"productos"),{
+
+nombre,
+compra,
+venta,
+cantidad
+
+});
+
+document.getElementById('nombre').value='';
+
+document.getElementById('compra').value='';
+
+document.getElementById('venta').value='';
+
+document.getElementById('cantidad').value='';
+
+cargarProductos();
+
+}
+
+/* CARGAR PRODUCTOS */
+
+async function cargarProductos(){
+
+productos=[];
+
+const tabla = document.getElementById('tablaProductos');
+
+const select = document.getElementById('productoVenta');
+
+tabla.innerHTML='';
+
+select.innerHTML='';
+
+const querySnapshot = await getDocs(collection(db,"productos"));
+
+querySnapshot.forEach((docu)=>{
+
+const p = docu.data();
+
+p.id = docu.id;
+
+productos.push(p);
+
+});
+
+productos.forEach((p,index)=>{
+
+tabla.innerHTML += `
+
+<tr>
+
+<td>${p.nombre}</td>
+
+<td>$${p.venta}</td>
+
+<td>${p.cantidad}</td>
+
+<td>
+<button class="eliminar" onclick="eliminarProducto('${p.id}')">
+❌
+</button>
+</td>
+
+</tr>
+
+`;
+
+select.innerHTML += `
+
+<option value="${index}">
+${p.nombre} - $${p.venta}
+</option>
+
+`;
+
+});
+
+}
+
+/* ELIMINAR PRODUCTO */
+
+async function eliminarProducto(id){
+
+await deleteDoc(doc(db,"productos",id));
+
+cargarProductos();
+
+}
+
+/* AGREGAR PEDIDO */
+
+function agregarVenta(){
+
+const mesaNombre = document.getElementById('nombreMesa').value.trim();
+
+const productoIndex = document.getElementById('productoVenta').value;
+
+const cantidadVenta = Number(document.getElementById('cantidadVenta').value);
+
+const producto = productos[productoIndex];
+
+if(mesaNombre == ''){
+
+alert('Ingrese mesa');
+
+return;
+
+}
+
+if(cantidadVenta <= 0){
+
+alert('Cantidad inválida');
+
+return;
+
+}
+
+if(producto.cantidad < cantidadVenta){
+
+alert('Inventario insuficiente');
+
+return;
+
+}
+
+const subtotal = producto.venta * cantidadVenta;
+
+let mesa = mesas.find(m =>
+m.nombre.toLowerCase() === mesaNombre.toLowerCase()
+);
+
+if(!mesa){
+
+mesa = {
+
+nombre: mesaNombre,
+pedidos: [],
+total:0
+
+};
+
+mesas.push(mesa);
+
+}
+
+const pedidoExistente = mesa.pedidos.find(p =>
+p.nombre == producto.nombre
+);
+
+if(pedidoExistente){
+
+pedidoExistente.cantidad += cantidadVenta;
+
+pedidoExistente.subtotal += subtotal;
+
+}else{
+
+mesa.pedidos.push({
+
+nombre: producto.nombre,
+cantidad: cantidadVenta,
+valor: producto.venta,
+subtotal
+
+});
+
+}
+
+mesa.total += subtotal;
+
+localStorage.setItem('mesas', JSON.stringify(mesas));
+
+mostrarMesas();
+
+document.getElementById('cantidadVenta').value='';
+
+}
+
+/* MOSTRAR MESAS */
+
+function mostrarMesas(){
+
+const contenedor = document.getElementById('mesasActivas');
+
+contenedor.innerHTML='';
+
+mesas.forEach((mesa,index)=>{
+
+let pedidosHTML='';
+
+mesa.pedidos.forEach(p=>{
+
+pedidosHTML += `
+
+<div class="productoVenta">
+
+🍺 ${p.nombre}
+
+<br>
+
+📦 ${p.cantidad}
+
+<br>
+
+💵 $${p.subtotal}
+
+</div>
+
+`;
+
+});
+
+contenedor.innerHTML += `
+
+<div class="mesaCard">
+
+<h2 style="color:gold;">
+🪑 ${mesa.nombre}
+</h2>
+
+${pedidosHTML}
+
+<div class="totalVenta">
+
+TOTAL: $${mesa.total}
+
+</div>
+
+<button class="cerrar" onclick="cerrarCuenta(${index})">
+
+Cerrar Cuenta
+
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+/* CERRAR CUENTA */
+
+function cerrarCuenta(index){
+
+const mesa = mesas[index];
+
+historial.push({
+
+mesa: mesa.nombre,
+total: mesa.total,
+fecha: new Date().toLocaleString()
+
+});
+
+localStorage.setItem('historial', JSON.stringify(historial));
+
+mesas.splice(index,1);
+
+localStorage.setItem('mesas', JSON.stringify(mesas));
+
+mostrarMesas();
+
+mostrarResumen();
+
+alert('Cuenta cerrada\n\nTotal vendido: $' + mesa.total);
+
+}
+
+/* RESUMEN */
+
+function mostrarResumen(){
+
+let totalVentas = 0;
+
+historial.forEach(h=>{
+
+totalVentas += h.total;
+
+});
+
+document.getElementById('ventasTotales').innerText='$' + totalVentas;
+
+document.getElementById('productosVendidos').innerText=historial.length;
+
+}
+
+/* DEUDAS */
+
+function guardarDeuda(){
+
+const cliente = document.getElementById('cliente').value;
+
+const deuda = Number(document.getElementById('deuda').value);
+
+if(cliente == '') return;
+
+deudas.push({
+
+cliente,
+deuda,
+fecha:new Date().toLocaleString()
+
+});
+
+localStorage.setItem('deudas', JSON.stringify(deudas));
+
+mostrarDeudas();
+
+document.getElementById('cliente').value='';
+
+document.getElementById('deuda').value='';
+
+}
+
+/* MOSTRAR DEUDAS */
+
+function mostrarDeudas(){
+
+const tabla = document.getElementById('tablaDeudas');
+
+tabla.innerHTML='';
+
+deudas.forEach(d=>{
+
+tabla.innerHTML += `
+
+<tr>
+
+<td>${d.cliente}</td>
+
+<td>$${d.deuda}</td>
+
+<td>${d.fecha}</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+mostrarMesas();
+
+mostrarResumen();
+
+mostrarDeudas();
+
+</script>
+
+<!-- FIREBASE -->
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+
+getFirestore,
+collection,
+addDoc,
+getDocs,
+deleteDoc,
+doc
+
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyCu1PlI9elKpTSwF4xcu1TLp7oDddDUhJM",
+
+authDomain: "los-plata.firebaseapp.com",
+
+projectId: "los-plata",
+
+storageBucket: "los-plata.firebasestorage.app",
+
+messagingSenderId: "916798990221",
+
+appId: "1:916798990221:web:2df578611061da80c53fc4"
+
+};
+
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
+
+window.db = db;
+
+window.collection = collection;
+
+window.addDoc = addDoc;
+
+window.getDocs = getDocs;
+
+window.deleteDoc = deleteDoc;
+
+window.doc = doc;
+
+console.log("🔥 Firebase conectado");
+
+cargarProductos();
+
+</script>
+
+</body>
+</html>
