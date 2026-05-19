@@ -155,14 +155,6 @@ border-radius:20px;
 margin-top:20px;
 }
 
-.resumen{
-background:#222;
-padding:20px;
-border-radius:15px;
-line-height:35px;
-font-size:20px;
-}
-
 </style>
 </head>
 
@@ -182,11 +174,6 @@ font-size:20px;
 <button onclick="mostrar('ventas')">
 🛒
 <span>Ventas</span>
-</button>
-
-<button onclick="mostrar('resumen')">
-📊
-<span>Resumen</span>
 </button>
 
 <button onclick="mostrar('deudores')">
@@ -232,6 +219,7 @@ Guardar Producto
 
 <tr>
 <th>Producto</th>
+<th>Compra</th>
 <th>Venta</th>
 <th>Cantidad</th>
 <th>Eliminar</th>
@@ -279,32 +267,6 @@ Agregar Pedido
 
 </div>
 
-<!-- RESUMEN -->
-
-<div id="resumen" class="seccion">
-
-<div class="card">
-
-<div class="titulo">
-📊 Ventas Totales
-</div>
-
-<div class="resumen">
-
-💰 Total Vendido:
-<span id="ventasTotales">$0</span>
-
-<br><br>
-
-🧾 Cuentas Cerradas:
-<span id="productosVendidos">0</span>
-
-</div>
-
-</div>
-
-</div>
-
 <!-- DEUDORES -->
 
 <div id="deudores" class="seccion">
@@ -312,23 +274,7 @@ Agregar Pedido
 <div class="card">
 
 <div class="titulo">
-👤 Agregar Deuda
-</div>
-
-<input type="text" id="cliente" placeholder="Nombre cliente">
-
-<input type="number" id="deuda" placeholder="Valor deuda">
-
-<button class="guardar" onclick="guardarDeuda()">
-Guardar Deuda
-</button>
-
-</div>
-
-<div class="card">
-
-<div class="titulo">
-📒 Lista Deudores
+👤 Lista Deudores
 </div>
 
 <table>
@@ -338,7 +284,6 @@ Guardar Deuda
 <tr>
 <th>Cliente</th>
 <th>Valor</th>
-<th>Fecha</th>
 <th>Opciones</th>
 </tr>
 
@@ -354,41 +299,94 @@ Guardar Deuda
 
 </div>
 
-<script>
+<script type="module">
 
-function mostrar(id){
+/* FIREBASE */
 
-const secciones = document.querySelectorAll('.seccion');
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-secciones.forEach(sec=>{
-sec.classList.remove('activa');
-});
+import {
 
-document.getElementById(id).classList.add('activa');
+getFirestore,
+collection,
+addDoc,
+getDocs,
+deleteDoc,
+doc,
+updateDoc
 
 }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* CONFIG */
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyCu1PlI9elKpTSwF4xcu1TLp7oDddDUhJM",
+
+authDomain: "los-plata.firebaseapp.com",
+
+projectId: "los-plata",
+
+storageBucket: "los-plata.firebasestorage.app",
+
+messagingSenderId: "916798990221",
+
+appId: "1:916798990221:web:2df578611061da80c53fc4"
+
+};
+
+/* INICIAR */
+
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
 
 /* VARIABLES */
 
 let productos = [];
 
-let deudas = JSON.parse(localStorage.getItem('deudas')) || [];
+let deudas =
+JSON.parse(localStorage.getItem('deudas')) || [];
 
-let historial = JSON.parse(localStorage.getItem('historial')) || [];
+let mesas =
+JSON.parse(localStorage.getItem('mesas')) || [];
 
-let mesas = JSON.parse(localStorage.getItem('mesas')) || [];
+/* CAMBIAR SECCIONES */
 
-/* INVENTARIO */
+window.mostrar = function(id){
 
-async function guardarProducto(){
+const secciones =
+document.querySelectorAll('.seccion');
 
-const nombre = document.getElementById('nombre').value.trim();
+secciones.forEach(sec=>{
 
-const compra = Number(document.getElementById('compra').value);
+sec.classList.remove('activa');
 
-const venta = Number(document.getElementById('venta').value);
+});
 
-const cantidad = Number(document.getElementById('cantidad').value);
+document
+.getElementById(id)
+.classList.add('activa');
+
+}
+
+/* GUARDAR PRODUCTO */
+
+window.guardarProducto = async function(){
+
+const nombre =
+document.getElementById('nombre').value.trim();
+
+const compra =
+Number(document.getElementById('compra').value);
+
+const venta =
+Number(document.getElementById('venta').value);
+
+const cantidad =
+Number(document.getElementById('cantidad').value);
 
 if(nombre == ''){
 
@@ -397,6 +395,33 @@ alert('Ingrese producto');
 return;
 
 }
+
+/* BUSCAR SI EXISTE */
+
+let existente = productos.find(p =>
+p.nombre.toLowerCase() === nombre.toLowerCase()
+);
+
+/* ACTUALIZAR */
+
+if(existente){
+
+await updateDoc(
+doc(db,"productos",existente.id),
+{
+
+cantidad:
+existente.cantidad + cantidad,
+
+compra,
+venta
+
+}
+);
+
+alert('Producto actualizado');
+
+}else{
 
 await addDoc(collection(db,"productos"),{
 
@@ -407,6 +432,12 @@ cantidad
 
 });
 
+alert('Producto guardado');
+
+}
+
+/* LIMPIAR */
+
 document.getElementById('nombre').value='';
 
 document.getElementById('compra').value='';
@@ -414,6 +445,8 @@ document.getElementById('compra').value='';
 document.getElementById('venta').value='';
 
 document.getElementById('cantidad').value='';
+
+/* RECARGAR */
 
 cargarProductos();
 
@@ -425,15 +458,18 @@ async function cargarProductos(){
 
 productos=[];
 
-const tabla = document.getElementById('tablaProductos');
+const tabla =
+document.getElementById('tablaProductos');
 
-const select = document.getElementById('productoVenta');
+const select =
+document.getElementById('productoVenta');
 
 tabla.innerHTML='';
 
 select.innerHTML='';
 
-const querySnapshot = await getDocs(collection(db,"productos"));
+const querySnapshot =
+await getDocs(collection(db,"productos"));
 
 querySnapshot.forEach((docu)=>{
 
@@ -453,14 +489,21 @@ tabla.innerHTML += `
 
 <td>${p.nombre}</td>
 
+<td>$${p.compra}</td>
+
 <td>$${p.venta}</td>
 
 <td>${p.cantidad}</td>
 
 <td>
-<button class="eliminar" onclick="eliminarProducto('${p.id}')">
+
+<button class="eliminar"
+onclick="eliminarProducto('${p.id}')">
+
 ❌
+
 </button>
+
 </td>
 
 </tr>
@@ -481,7 +524,8 @@ ${p.nombre} - $${p.venta}
 
 /* ELIMINAR PRODUCTO */
 
-async function eliminarProducto(id){
+window.eliminarProducto =
+async function(id){
 
 await deleteDoc(doc(db,"productos",id));
 
@@ -489,15 +533,18 @@ cargarProductos();
 
 }
 
-/* AGREGAR PEDIDO */
+/* AGREGAR VENTA */
 
-function agregarVenta(){
+window.agregarVenta = function(){
 
-const mesaNombre = document.getElementById('nombreMesa').value.trim();
+const mesaNombre =
+document.getElementById('nombreMesa').value.trim();
 
-const productoIndex = document.getElementById('productoVenta').value;
+const productoIndex =
+document.getElementById('productoVenta').value;
 
-const cantidadVenta = Number(document.getElementById('cantidadVenta').value);
+const cantidadVenta =
+Number(document.getElementById('cantidadVenta').value);
 
 const producto = productos[productoIndex];
 
@@ -525,7 +572,8 @@ return;
 
 }
 
-const subtotal = producto.venta * cantidadVenta;
+const subtotal =
+producto.venta * cantidadVenta;
 
 let mesa = mesas.find(m =>
 m.nombre.toLowerCase() === mesaNombre.toLowerCase()
@@ -545,36 +593,22 @@ mesas.push(mesa);
 
 }
 
-const pedidoExistente = mesa.pedidos.find(p =>
-p.nombre == producto.nombre
-);
-
-if(pedidoExistente){
-
-pedidoExistente.cantidad += cantidadVenta;
-
-pedidoExistente.subtotal += subtotal;
-
-}else{
-
 mesa.pedidos.push({
 
 nombre: producto.nombre,
 cantidad: cantidadVenta,
-valor: producto.venta,
 subtotal
 
 });
 
-}
-
 mesa.total += subtotal;
 
-localStorage.setItem('mesas', JSON.stringify(mesas));
+localStorage.setItem(
+'mesas',
+JSON.stringify(mesas)
+);
 
 mostrarMesas();
-
-document.getElementById('cantidadVenta').value='';
 
 }
 
@@ -582,17 +616,18 @@ document.getElementById('cantidadVenta').value='';
 
 function mostrarMesas(){
 
-const contenedor = document.getElementById('mesasActivas');
+const contenedor =
+document.getElementById('mesasActivas');
 
 contenedor.innerHTML='';
 
 mesas.forEach((mesa,index)=>{
 
-let pedidosHTML='';
+let pedidos='';
 
 mesa.pedidos.forEach(p=>{
 
-pedidosHTML += `
+pedidos += `
 
 <div class="productoVenta">
 
@@ -620,7 +655,7 @@ contenedor.innerHTML += `
 🪑 ${mesa.nombre}
 </h2>
 
-${pedidosHTML}
+${pedidos}
 
 <div class="totalVenta">
 
@@ -628,7 +663,8 @@ TOTAL: $${mesa.total}
 
 </div>
 
-<button class="cerrar" onclick="cerrarCuenta(${index})">
+<button class="cerrar"
+onclick="cerrarCuenta(${index})">
 
 Cerrar Cuenta
 
@@ -644,239 +680,53 @@ Cerrar Cuenta
 
 /* CERRAR CUENTA */
 
-function cerrarCuenta(index){
+window.cerrarCuenta =
+async function(index){
 
 const mesa = mesas[index];
 
-historial.push({
+for(const pedido of mesa.pedidos){
 
-mesa: mesa.nombre,
-total: mesa.total,
-fecha: new Date().toLocaleString()
+let prod = productos.find(p =>
+p.nombre == pedido.nombre
+);
 
-});
+if(prod){
 
-localStorage.setItem('historial', JSON.stringify(historial));
+await updateDoc(
+doc(db,"productos",prod.id),
+{
+
+cantidad:
+prod.cantidad - pedido.cantidad
+
+}
+);
+
+}
+
+}
+
+alert(
+'Cuenta cerrada\n\nTotal vendido: $' + mesa.total
+);
 
 mesas.splice(index,1);
 
-localStorage.setItem('mesas', JSON.stringify(mesas));
+localStorage.setItem(
+'mesas',
+JSON.stringify(mesas)
+);
 
 mostrarMesas();
 
-mostrarResumen();
-
-alert('Cuenta cerrada\n\nTotal vendido: $' + mesa.total);
+cargarProductos();
 
 }
 
-/* RESUMEN */
-
-function mostrarResumen(){
-
-let totalVentas = 0;
-
-historial.forEach(h=>{
-
-totalVentas += h.total;
-
-});
-
-document.getElementById('ventasTotales').innerText='$' + totalVentas;
-
-document.getElementById('productosVendidos').innerText=historial.length;
-
-}
-
-/* DEUDAS */
-
-function guardarDeuda(){
-
-const cliente = document.getElementById('cliente').value;
-
-const deuda = Number(document.getElementById('deuda').value);
-
-if(cliente == '') return;
-
-deudas.push({
-
-cliente,
-deuda,
-fecha:new Date().toLocaleString()
-
-});
-
-localStorage.setItem('deudas', JSON.stringify(deudas));
-
-mostrarDeudas();
-
-document.getElementById('cliente').value='';
-
-document.getElementById('deuda').value='';
-
-}
-
-/* MOSTRAR DEUDAS */
-
-function mostrarDeudas(){
-
-const tabla = document.getElementById('tablaDeudas');
-
-tabla.innerHTML='';
-
-deudas.forEach((d,index)=>{
-
-tabla.innerHTML += `
-
-<tr>
-
-<td>${d.cliente}</td>
-
-<td>$${d.deuda}</td>
-
-<td>${d.fecha}</td>
-
-<td>
-
-<button class="guardar"
-onclick="abonarDeuda(${index})">
-
-ABONAR
-
-</button>
-
-<br><br>
-
-<button class="cerrar"
-onclick="eliminarDeuda(${index})">
-
-PAGÓ
-
-</button>
-
-</td>
-
-</tr>
-
-`;
-
-});
-
-}
-
-/* ABONAR */
-
-function abonarDeuda(index){
-
-let abono = prompt('¿Cuánto abonó el cliente?');
-
-abono = Number(abono);
-
-if(abono <= 0){
-
-alert('Valor inválido');
-
-return;
-
-}
-
-if(abono >= deudas[index].deuda){
-
-alert('La deuda quedó pagada');
-
-deudas.splice(index,1);
-
-}else{
-
-deudas[index].deuda -= abono;
-
-deudas[index].fecha =
-new Date().toLocaleString();
-
-}
-
-localStorage.setItem('deudas', JSON.stringify(deudas));
-
-mostrarDeudas();
-
-}
-
-/* PAGÓ */
-
-function eliminarDeuda(index){
-
-if(confirm('¿Cliente pagó toda la deuda?')){
-
-deudas.splice(index,1);
-
-localStorage.setItem('deudas', JSON.stringify(deudas));
-
-mostrarDeudas();
-
-alert('Deuda eliminada');
-
-}
-
-}
+/* INICIAR */
 
 mostrarMesas();
-
-mostrarResumen();
-
-mostrarDeudas();
-
-</script>
-
-<!-- FIREBASE -->
-
-<script type="module">
-
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-
-getFirestore,
-collection,
-addDoc,
-getDocs,
-deleteDoc,
-doc
-
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-
-apiKey: "AIzaSyCu1PlI9elKpTSwF4xcu1TLp7oDddDUhJM",
-
-authDomain: "los-plata.firebaseapp.com",
-
-projectId: "los-plata",
-
-storageBucket: "los-plata.firebasestorage.app",
-
-messagingSenderId: "916798990221",
-
-appId: "1:916798990221:web:2df578611061da80c53fc4"
-
-};
-
-const app = initializeApp(firebaseConfig);
-
-const db = getFirestore(app);
-
-window.db = db;
-
-window.collection = collection;
-
-window.addDoc = addDoc;
-
-window.getDocs = getDocs;
-
-window.deleteDoc = deleteDoc;
-
-window.doc = doc;
-
-console.log("🔥 Firebase conectado");
 
 cargarProductos();
 
